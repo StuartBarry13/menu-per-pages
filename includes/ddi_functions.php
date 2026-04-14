@@ -1,11 +1,11 @@
 <?php
 function meta_box_menu_per_page()
 {
-    add_meta_box( 'custom_menu', 'Custom Menu', 'meta_selected_callback','', 'normal', 'high' );
+    add_meta_box( 'custom_menu', 'Custom Menu', 'meta_selected_callback','', 'side', 'high' );
 }
 function meta_selected_callback( $post )
 {
-	if($post->post_type=='page' || $post->post_type=='post'){
+	if($post->post_type=='page' || $post->post_type=='post'|| $post->post_type=='event'){
    	$selected_menu_id = get_post_meta( $post->ID ,'selected_menu');
 	$menus = wp_get_nav_menus();
 	
@@ -34,22 +34,29 @@ function meta_selected_menu_save( $post_id ){
 
 }
 
-function my_wp_nav_menu_args( $args = '' )
-{
-	global $post;
-    
-    if (isset($post)){
-	$selected_menu_id = get_post_meta( $post->ID ,'selected_menu');
- 	$new_menu_id = $selected_menu_id[0];
-    } else {
-        $new_menu_id = 5;
+function my_wp_nav_menu_args( $args ) {
+    global $post;
+
+    // 1. Calculate the ID first
+    $new_menu_id = 5;
+    if ( isset( $post->ID ) ) {
+        $selected = get_post_meta( $post->ID, 'selected_menu', true );
+        if ( ! empty( $selected ) ) {
+            $new_menu_id = $selected;
+        }
     }
 
-    $args['theme_location'] = false;
-	$args['menu'] = $new_menu_id;
-    return $args;
+    // 2. Modify as an object ONLY
+    if ( is_object( $args ) ) {
+        $args->menu = $new_menu_id;
+        $args->theme_location = ''; // This stops the 'Undefined' warning
+    } else if ( is_array( $args ) ) {
+        $args['menu'] = $new_menu_id;
+        $args['theme_location'] = '';
+    }
 
-} // function
+    return $args;
+}
 
 // function my_wp_nav_menu_args( $args = '' )
 // {
